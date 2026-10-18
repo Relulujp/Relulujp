@@ -18,7 +18,7 @@
 
 ## Stack
 
-C# · HTML / CSS / JavaScript · Python · Claude Code · GitHub
+C# · TypeScript · C++ · HTML / CSS / JavaScript · Python · Claude Code · GitHub
 
 ## Languages
 
