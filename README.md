@@ -19,7 +19,8 @@
 
 ## Stack
 
-Rust · Go · C# · TypeScript · C++ · HTML / CSS / JavaScript · Cloudflare · Antigravity · Gemini · MCP · GitHub
+- **Programming Languages** — Rust · Go · C# · TypeScript · C++ · HTML / CSS / JavaScript
+- **Tools & Platforms** — Cloudflare · Antigravity · Gemini · MCP · GitHub
 
 ## Languages
 
