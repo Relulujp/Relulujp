@@ -1,0 +1,137 @@
+package main
+
+import (
+	"encoding/json"
+	"encoding/xml"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func loadTestFixtures(t *testing.T) (FontSet, Content) {
+	t.Helper()
+	root := filepath.Join("..", "..")
+	gb, err := os.ReadFile(filepath.Join(root, "glyphs.json"))
+	if err != nil {
+		t.Fatalf("read glyphs.json: %v", err)
+	}
+	var fonts FontSet
+	if err := json.Unmarshal(gb, &fonts); err != nil {
+		t.Fatalf("unmarshal glyphs.json: %v", err)
+	}
+	cb, err := os.ReadFile(filepath.Join(root, "content.json"))
+	if err != nil {
+		t.Fatalf("read content.json: %v", err)
+	}
+	var content Content
+	if err := json.Unmarshal(cb, &content); err != nil {
+		t.Fatalf("unmarshal content.json: %v", err)
+	}
+	return fonts, content
+}
+
+func TestLayoutBoundsNoOverflow(t *testing.T) {
+	fonts, c := loadTestFixtures(t)
+	doc := newSVGDoc(fonts, 840, 412, "check")
+
+	// Hero bottom rail clearance: disciplines left vs url right
+	discW := doc.measure("mono", c.Brand.Disciplines, 10.5, 22)
+	urlW := doc.measure("mono", c.Brand.URLDisplay, 11, 15)
+	if 32+discW+24 > 808-urlW {
+		t.Errorf("hero bottom rail overlaps: leftEnd=%.1f rightStart=%.1f", 32+discW, 808-urlW)
+	}
+
+	// Featured tile width checks
+	featTitleW := doc.measure("display", c.Featured.Title, 28, -4)
+	if 32+featTitleW > 808 {
+		t.Errorf("featured title overflows: %.1f", 32+featTitleW)
+	}
+	featDescW := doc.measure("sans", c.Featured.Desc, 14.5, 0)
+	if 32+featDescW > 808 {
+		t.Errorf("featured desc overflows: %.1f", 32+featDescW)
+	}
+
+	// Focus 2-col tiles width checks (inner content width = 414 - 56 = 358)
+	for _, item := range c.Focus {
+		if w := doc.measure("display", item.Title, 21.5, -4); w > 358 {
+			t.Errorf("focus %s title overflows 358px: %.1f", item.ID, w)
+		}
+		for li, line := range item.DescLines {
+			if w := doc.measure("sans", line, 13.5, 0); w > 358 {
+				t.Errorf("focus %s desc[%d] overflows 358px: %.1f", item.ID, li, w)
+			}
+		}
+		idxW := doc.measure("mono", item.Index, 11, 30)
+		kickW := doc.measure("mono", "·  "+item.Kicker, 10.5, 35)
+		badgeW := doc.measure("mono", item.Badge, 10.5, 30)
+		if idxW+8+kickW+12 > 358-badgeW {
+			t.Errorf("focus %s header overlaps badge: left=%.1f badge=%.1f", item.ID, idxW+8+kickW, badgeW)
+		}
+	}
+
+	// Principles table bounds
+	for _, p := range c.Principles {
+		if w := doc.measure("sansMed", p.Name, 15, 0); 64+w+20 > 268 {
+			t.Errorf("principle %q name collides with desc column: end=%.1f", p.Name, 64+w)
+		}
+		if w := doc.measure("sans", p.Desc, 14, 0); 268+w > 808 {
+			t.Errorf("principle %q desc overflows 808px: end=%.1f", p.Name, 268+w)
+		}
+	}
+
+	// Stack table bounds
+	for _, s := range c.Stack {
+		if w := doc.measure("sans", s.Items, 15, 0); 224+w > 808 {
+			t.Errorf("stack %q items overflow 808px: end=%.1f", s.Group, 224+w)
+		}
+	}
+}
+
+func TestGeneratedSVGsAreValidXMLAndCSPSafe(t *testing.T) {
+	tmp := t.TempDir()
+	// Copy readme fixtures into tmp/readme
+	srcReadme := filepath.Join("..", "..")
+	dstReadme := filepath.Join(tmp, "readme")
+	if err := os.MkdirAll(dstReadme, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"glyphs.json", "content.json"} {
+		data, err := os.ReadFile(filepath.Join(srcReadme, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dstReadme, name), data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	written, err := generateAll(tmp)
+	if err != nil {
+		t.Fatalf("generateAll: %v", err)
+	}
+	if len(written) < 20 {
+		t.Fatalf("expected at least 20 generated files, got %d", len(written))
+	}
+
+	for _, p := range written {
+		if !strings.HasSuffix(p, ".svg") {
+			continue
+		}
+		raw, err := os.ReadFile(p)
+		if err != nil {
+			t.Fatalf("read %s: %v", p, err)
+		}
+		var v any
+		if err := xml.Unmarshal(raw, &v); err != nil {
+			t.Errorf("%s invalid XML: %v", filepath.Base(p), err)
+		}
+		s := string(raw)
+		if strings.Contains(s, "<text") || strings.Contains(s, "@import") || strings.Contains(s, "@font-face") {
+			t.Errorf("%s contains non-vector text or external font import", filepath.Base(p))
+		}
+		if strings.Contains(s, "scale(0.01)") || strings.Contains(s, "scale(0.02)") {
+			t.Errorf("%s has over-rounded scale transform", filepath.Base(p))
+		}
+	}
+}
