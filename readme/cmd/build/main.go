@@ -50,7 +50,6 @@ type Content struct {
 	} `json:"featured"`
 	Focus []struct {
 		ID        string   `json:"id"`
-		Index     string   `json:"index"`
 		Kicker    string   `json:"kicker"`
 		Badge     string   `json:"badge"`
 		Title     string   `json:"title"`
@@ -132,6 +131,7 @@ type svgDoc struct {
 	w, h      float64
 	ariaLabel string
 	style     string
+	extraDefs string
 	glyphIDs  map[glyphRef]string
 	glyphList []glyphRef
 	body      strings.Builder
@@ -365,6 +365,48 @@ func (d *svgDoc) addBadge(rightX, baselineY float64, text string, t Theme, accen
 	d.addText("mono", text, bx+padX, baselineY, fontSize, tracking, ink, "left", "")
 }
 
+func (d *svgDoc) addBeaconDot(cx, cy, r float64, fill string) {
+	fmt.Fprintf(&d.body, `<circle class="ping" cx="%s" cy="%s" r="%s" fill="none" stroke="%s" stroke-width="1.2"/>`,
+		fmtF(cx), fmtF(cy), fmtF(r), fill)
+	fmt.Fprintf(&d.body, `<circle cx="%s" cy="%s" r="%s" fill="%s"/>`,
+		fmtF(cx), fmtF(cy), fmtF(r), fill)
+}
+
+func (d *svgDoc) beginAnim(class string, delaySec float64) {
+	if delaySec > 0 {
+		fmt.Fprintf(&d.body, `<g class="%s" style="animation-delay:%ss">`, class, fmtF(delaySec))
+	} else {
+		fmt.Fprintf(&d.body, `<g class="%s">`, class)
+	}
+}
+
+func (d *svgDoc) endAnim() {
+	d.body.WriteString(`</g>`)
+}
+
+func (d *svgDoc) addWipeRect(x, y, w, h float64, fill, class string, delaySec float64) {
+	if delaySec > 0 {
+		fmt.Fprintf(&d.body, `<rect class="%s" style="animation-delay:%ss" x="%s" y="%s" width="%s" height="%s" fill="%s"/>`,
+			class, fmtF(delaySec), fmtF(x), fmtF(y), fmtF(w), fmtF(h), fill)
+	} else {
+		fmt.Fprintf(&d.body, `<rect class="%s" x="%s" y="%s" width="%s" height="%s" fill="%s"/>`,
+			class, fmtF(x), fmtF(y), fmtF(w), fmtF(h), fill)
+	}
+}
+
+const commonMotionCSS = `@media (prefers-reduced-motion:no-preference){` +
+	`@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}` +
+	`@keyframes fade{from{opacity:0}to{opacity:1}}` +
+	`@keyframes wipeX{from{transform:scaleX(0)}to{transform:scaleX(1)}}` +
+	`@keyframes wipeY{from{transform:scaleY(0)}to{transform:scaleY(1)}}` +
+	`@keyframes ping{0%{transform:scale(1);opacity:.65}65%{transform:scale(2.6);opacity:0}100%{transform:scale(2.6);opacity:0}}` +
+	`.rise{animation:rise .55s cubic-bezier(.22,1,.36,1) both}` +
+	`.fade{animation:fade .48s ease-out both}` +
+	`.wx{transform-box:fill-box;transform-origin:0 50%;animation:wipeX .62s cubic-bezier(.22,1,.36,1) both}` +
+	`.wy{transform-box:fill-box;transform-origin:50% 0;animation:wipeY .48s cubic-bezier(.22,1,.36,1) both}` +
+	`.ping{transform-box:fill-box;transform-origin:50% 50%;animation:ping 2.8s cubic-bezier(.22,1,.36,1) infinite}` +
+	`}`
+
 func (d *svgDoc) render() string {
 	var sb strings.Builder
 	fmt.Fprintf(&sb, `<svg xmlns="http://www.w3.org/2000/svg" width="%s" height="%s" viewBox="0 0 %s %s" role="img" aria-label="%s">`,
@@ -372,8 +414,9 @@ func (d *svgDoc) render() string {
 	if d.style != "" {
 		fmt.Fprintf(&sb, `<style>%s</style>`, d.style)
 	}
-	if len(d.glyphList) > 0 {
+	if len(d.glyphList) > 0 || d.extraDefs != "" {
 		sb.WriteString(`<defs>`)
+		sb.WriteString(d.extraDefs)
 		for i, ref := range d.glyphList {
 			g := d.fonts[ref.font].Glyphs[ref.ch]
 			fmt.Fprintf(&sb, `<path id="g%d" d="%s"/>`, i, g.D)
@@ -389,47 +432,62 @@ func buildHero(fonts FontSet, c Content, t Theme) string {
 	const w, h = 840.0, 412.0
 	aria := fmt.Sprintf("%s — %s (%s) — %s", c.Brand.Name, c.Brand.StudioLabel, c.Brand.Location, strings.Join(c.Brand.LeadLines, " "))
 	doc := newSVGDoc(fonts, w, h, aria)
-	doc.style = `.wm-stroke path{opacity:0}.wm-fill use{opacity:1}` +
+	doc.extraDefs = fmt.Sprintf(
+		`<clipPath id="rc"><rect x="32" y="214" width="776" height="4"/></clipPath>`+
+			`<linearGradient id="sg" x1="0" y1="0" x2="1" y2="0">`+
+			`<stop offset="0%%" stop-color="%s" stop-opacity="0"/>`+
+			`<stop offset="50%%" stop-color="%s" stop-opacity=".85"/>`+
+			`<stop offset="100%%" stop-color="%s" stop-opacity="0"/>`+
+			`</linearGradient>`,
+		t.Accent, t.Accent, t.Accent)
+	doc.style = `.wm-stroke path{opacity:0}.wm-fill use{opacity:1}.ping{opacity:0}.sweep{opacity:0}` +
 		`@media (prefers-reduced-motion:no-preference){` +
 		`@keyframes draw{0%{stroke-dashoffset:1;opacity:1}76%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}` +
 		`@keyframes fillIn{from{opacity:0}to{opacity:1}}` +
-		`@keyframes rule{from{transform:scaleX(0)}to{transform:scaleX(1)}}` +
-		`@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}` +
+		`@keyframes wipeX{from{transform:scaleX(0)}to{transform:scaleX(1)}}` +
+		`@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}` +
 		`@keyframes fade{from{opacity:0}to{opacity:1}}` +
+		`@keyframes ping{0%{transform:scale(1);opacity:.65}65%{transform:scale(2.6);opacity:0}100%{transform:scale(2.6);opacity:0}}` +
+		`@keyframes sweep{0%{transform:translateX(-110px);opacity:0}10%{opacity:1}26%{transform:translateX(810px);opacity:1}32%{transform:translateX(810px);opacity:0}100%{transform:translateX(810px);opacity:0}}` +
 		`.wm-stroke path{stroke-dasharray:1 1;animation:draw .82s cubic-bezier(.55,0,.2,1) both}` +
 		`.wm-fill use{animation:fillIn .36s ease-out both}` +
-		`.rule{transform-origin:32px 0;animation:rule .55s cubic-bezier(.2,0,0,1) .42s both}` +
-		`.rule-accent{transform-origin:32px 0;animation:rule .42s cubic-bezier(.2,0,0,1) .36s both}` +
-		`.lead{animation:fadeUp .45s cubic-bezier(.2,0,0,1) .58s both}` +
-		`.rail{animation:fade .4s ease-out .72s both}` +
+		`.wx{transform-box:fill-box;transform-origin:0 50%;animation:wipeX .62s cubic-bezier(.22,1,.36,1) both}` +
+		`.rise{animation:rise .55s cubic-bezier(.22,1,.36,1) both}` +
+		`.fade{animation:fade .48s ease-out both}` +
+		`.ping{transform-box:fill-box;transform-origin:50% 50%;animation:ping 2.8s cubic-bezier(.22,1,.36,1) infinite}` +
+		`.sweep{animation:sweep 6.4s cubic-bezier(.4,0,.2,1) 1.4s infinite}` +
 		`}`
 
 	doc.addCardFrame(0, 0, w, h, t)
 
-	// Top architectural header row (immediately anchored at t=0)
+	// Top architectural header row (immediately anchored at t=0, live crimson beacon ring)
 	doc.addMark(32, 34, 28, t, "")
 	statusText := fmt.Sprintf("%s  ·  %s", c.Brand.StudioLabel, c.Brand.Location)
 	statusW := doc.measure("mono", statusText, 11.5, 50)
-	fmt.Fprintf(&doc.body, `<circle cx="%s" cy="48" r="3.5" fill="%s"/>`,
-		fmtF(808-statusW-14), t.Accent)
+	doc.addBeaconDot(808-statusW-14, 48, 3.5, t.Accent)
 	doc.addText("mono", statusText, 808, 52, 11.5, 50, t.Secondary, "right", "")
 
 	// Monumental animated wordmark
 	doc.addWordmark(c.Brand.Name, 32, 182, 74, -8, t.Ink, t.Accent, true)
 
-	// Animated hairline rule + crimson index bar
-	fmt.Fprintf(&doc.body, `<rect class="rule" x="32" y="216" width="776" height="1" fill="%s"/>`, t.Hairline)
-	fmt.Fprintf(&doc.body, `<rect class="rule-accent" x="32" y="215.5" width="44" height="2" fill="%s"/>`, t.Accent)
+	// Animated hairline rule + crimson index bar + ambient architectural highlight sweep
+	doc.addWipeRect(32, 216, 776, 1, t.Hairline, "wx", 0.40)
+	doc.addWipeRect(32, 215.5, 44, 2, t.Accent, "wx", 0.34)
+	doc.body.WriteString(`<g clip-path="url(#rc)"><rect class="sweep" x="32" y="215.5" width="96" height="2" fill="url(#sg)"/></g>`)
 
-	// Two-line lead statement
+	// Two-line lead statement with staggered architectural glide
 	for i, line := range c.Brand.LeadLines {
-		doc.addText("sans", line, 32, 260+float64(i)*30, 18.5, 0, t.Ink, "left", "lead")
+		doc.beginAnim("rise", 0.54+float64(i)*0.10)
+		doc.addText("sans", line, 32, 260+float64(i)*30, 18.5, 0, t.Ink, "left", "")
+		doc.endAnim()
 	}
 
 	// Bottom architectural rail
-	fmt.Fprintf(&doc.body, `<rect class="rail" x="32" y="338" width="776" height="1" fill="%s"/>`, t.SubHairline)
-	doc.addText("mono", c.Brand.Disciplines, 32, 374, 10.5, 22, t.Muted, "left", "rail")
-	doc.addText("mono", c.Brand.URLDisplay, 808, 374, 11, 15, t.Secondary, "right", "rail")
+	doc.addWipeRect(32, 338, 776, 1, t.SubHairline, "wx", 0.68)
+	doc.beginAnim("fade", 0.78)
+	doc.addText("mono", c.Brand.Disciplines, 32, 374, 10.5, 22, t.Muted, "left", "")
+	doc.addText("mono", c.Brand.URLDisplay, 808, 374, 11, 15, t.Secondary, "right", "")
+	doc.endAnim()
 
 	return doc.render()
 }
@@ -437,10 +495,15 @@ func buildHero(fonts FontSet, c Content, t Theme) string {
 func buildSectionHeader(fonts FontSet, title, meta string, t Theme) string {
 	const w, h = 840.0, 68.0
 	doc := newSVGDoc(fonts, w, h, title+" — "+meta)
-	fmt.Fprintf(&doc.body, `<rect x="0" y="26" width="3" height="20" fill="%s"/>`, t.Accent)
+	doc.style = commonMotionCSS
+	doc.addWipeRect(0, 26, 3, 20, t.Accent, "wy", 0.04)
+	doc.beginAnim("rise", 0.08)
 	doc.addText("display", title, 14, 44, 24, 0, t.Ink, "left", "")
+	doc.endAnim()
+	doc.beginAnim("fade", 0.14)
 	doc.addText("mono", meta, 840, 42, 11, 50, t.Muted, "right", "")
-	fmt.Fprintf(&doc.body, `<rect x="0" y="60" width="840" height="1" fill="%s"/>`, t.Hairline)
+	doc.endAnim()
+	doc.addWipeRect(0, 60, 840, 1, t.Hairline, "wx", 0.12)
 	return doc.render()
 }
 
@@ -449,26 +512,35 @@ func buildFeaturedTile(fonts FontSet, c Content, t Theme) string {
 	f := c.Featured
 	aria := fmt.Sprintf("%s — %s — %s", f.Title, f.Desc, f.Stack)
 	doc := newSVGDoc(fonts, w, h, aria)
+	doc.style = `.ping{opacity:0}` + commonMotionCSS
 	doc.addCardFrame(0, 0, w, h, t)
 
-	// Top row
+	// Top row with live crimson beacon
 	kickerX := 32.0
 	if f.Live {
-		fmt.Fprintf(&doc.body, `<circle cx="36" cy="36" r="3.5" fill="%s"/>`, t.Accent)
+		doc.addBeaconDot(36, 36, 3.5, t.Accent)
 		kickerX = 48.0
 	}
+	doc.beginAnim("fade", 0.05)
 	doc.addText("mono", fmt.Sprintf("%s  ·  %s", f.Kicker, f.Status), kickerX, 40, 11, 45, t.Secondary, "left", "")
 	doc.addText("mono", f.URLDisplay, 794, 40, 11.5, 15, t.Muted, "right", "")
 	doc.addExternalArrow(801, 32, t.Muted)
+	doc.endAnim()
 
-	// Main title + desc
+	// Main title + desc with follow-through glide
+	doc.beginAnim("rise", 0.12)
 	doc.addText("display", f.Title, 32, 92, 28, -4, t.Ink, "left", "")
+	doc.endAnim()
+	doc.beginAnim("rise", 0.20)
 	doc.addText("sans", f.Desc, 32, 124, 14.5, 0, t.Secondary, "left", "")
+	doc.endAnim()
 
 	// Bottom metadata row
-	fmt.Fprintf(&doc.body, `<rect x="32" y="142" width="776" height="1" fill="%s"/>`, t.SubHairline)
+	doc.addWipeRect(32, 142, 776, 1, t.SubHairline, "wx", 0.24)
+	doc.beginAnim("fade", 0.30)
 	doc.addText("mono", f.Stack, 32, 166, 11.5, 15, t.Muted, "left", "")
 	doc.addBadge(808, 166, f.Badge, t, true)
+	doc.endAnim()
 
 	return doc.render()
 }
@@ -484,29 +556,36 @@ func buildFocusTile(fonts FontSet, idx int, c Content, t Theme) string {
 	const cardW = 414.0
 	padL := cardX + 28.0
 	padR := cardX + cardW - 28.0
+	baseDelay := float64(idx) * 0.09
 
 	aria := fmt.Sprintf("%s — %s — %s", item.Title, strings.Join(item.DescLines, " "), item.Stack)
 	doc := newSVGDoc(fonts, w, h, aria)
+	doc.style = commonMotionCSS
 	doc.addCardFrame(cardX, 0, cardW, h, t)
 
-	// Top kicker with crimson index
-	doc.addText("mono", item.Index, padL, 38, 11, 30, t.Accent, "left", "")
-	idxW := doc.measure("mono", item.Index, 11, 30)
-	doc.addText("mono", "·  "+item.Kicker, padL+idxW+8, 38, 10.5, 35, t.Muted, "left", "")
+	// Top kicker without index numbers
+	doc.beginAnim("fade", baseDelay)
+	doc.addText("mono", item.Kicker, padL, 38, 10.5, 40, t.Secondary, "left", "")
 	doc.addText("mono", item.Badge, padR, 38, 10.5, 30, t.Muted, "right", "")
+	doc.endAnim()
 
 	// Title
+	doc.beginAnim("rise", baseDelay+0.08)
 	doc.addText("display", item.Title, padL, 84, 21.5, -4, t.Ink, "left", "")
+	doc.endAnim()
 
 	// Description lines
+	doc.beginAnim("rise", baseDelay+0.16)
 	for i, line := range item.DescLines {
 		doc.addText("sans", line, padL, 114+float64(i)*21, 13.5, 0, t.Secondary, "left", "")
 	}
+	doc.endAnim()
 
 	// Bottom rail
-	fmt.Fprintf(&doc.body, `<rect x="%s" y="156" width="%s" height="1" fill="%s"/>`,
-		fmtF(padL), fmtF(padR-padL), t.SubHairline)
+	doc.addWipeRect(padL, 156, padR-padL, 1, t.SubHairline, "wx", baseDelay+0.22)
+	doc.beginAnim("fade", baseDelay+0.28)
 	doc.addText("mono", item.Stack, padL, 178, 11, 15, t.Muted, "left", "")
+	doc.endAnim()
 
 	return doc.render()
 }
@@ -522,23 +601,30 @@ func buildPrinciples(fonts FontSet, c Content, t Theme) string {
 		parts = append(parts, p.Name+": "+p.Desc)
 	}
 	doc := newSVGDoc(fonts, w, h, "Principles — "+strings.Join(parts, " / "))
+	doc.style = commonMotionCSS
 	doc.addCardFrame(0, 0, w, h, t)
 
 	// Card Header
-	fmt.Fprintf(&doc.body, `<rect x="32" y="34" width="3" height="20" fill="%s"/>`, t.Accent)
+	doc.addWipeRect(32, 34, 3, 20, t.Accent, "wy", 0.04)
+	doc.beginAnim("rise", 0.08)
 	doc.addText("display", "Principles", 46, 52, 24, 0, t.Ink, "left", "")
-	doc.addText("mono", fmt.Sprintf("%02d INVARIANTS", len(c.Principles)), 808, 50, 11, 45, t.Muted, "right", "")
-	fmt.Fprintf(&doc.body, `<rect x="32" y="74" width="776" height="1" fill="%s"/>`, t.Hairline)
+	doc.endAnim()
+	doc.beginAnim("fade", 0.14)
+	doc.addText("mono", "INVARIANTS", 808, 50, 11, 45, t.Muted, "right", "")
+	doc.endAnim()
+	doc.addWipeRect(32, 74, 776, 1, t.Hairline, "wx", 0.12)
 
 	for i, p := range c.Principles {
 		rowTop := headerH + float64(i)*rowH
+		rowDelay := 0.14 + float64(i)*0.075
 		if i > 0 {
-			fmt.Fprintf(&doc.body, `<rect x="32" y="%s" width="776" height="1" fill="%s"/>`, fmtF(rowTop), t.SubHairline)
+			doc.addWipeRect(32, rowTop, 776, 1, t.SubHairline, "wx", rowDelay-0.04)
 		}
 		baseY := rowTop + 36
-		doc.addText("mono", fmt.Sprintf("%02d", i+1), 32, baseY-1, 11, 25, t.Accent, "left", "")
-		doc.addText("sansMed", p.Name, 64, baseY, 15, 0, t.Ink, "left", "")
-		doc.addText("sans", p.Desc, 268, baseY, 14, 0, t.Secondary, "left", "")
+		doc.beginAnim("rise", rowDelay)
+		doc.addText("sansMed", p.Name, 32, baseY, 15, 0, t.Ink, "left", "")
+		doc.addText("sans", p.Desc, 244, baseY, 14, 0, t.Secondary, "left", "")
+		doc.endAnim()
 	}
 
 	return doc.render()
@@ -555,22 +641,30 @@ func buildStack(fonts FontSet, c Content, t Theme) string {
 		parts = append(parts, s.Group+": "+s.Items)
 	}
 	doc := newSVGDoc(fonts, w, h, "Stack — "+strings.Join(parts, " / "))
+	doc.style = commonMotionCSS
 	doc.addCardFrame(0, 0, w, h, t)
 
 	// Card Header
-	fmt.Fprintf(&doc.body, `<rect x="32" y="34" width="3" height="20" fill="%s"/>`, t.Accent)
+	doc.addWipeRect(32, 34, 3, 20, t.Accent, "wy", 0.04)
+	doc.beginAnim("rise", 0.08)
 	doc.addText("display", "Stack", 46, 52, 24, 0, t.Ink, "left", "")
+	doc.endAnim()
+	doc.beginAnim("fade", 0.14)
 	doc.addText("mono", "TOOLS & LANGUAGES", 808, 50, 11, 45, t.Muted, "right", "")
-	fmt.Fprintf(&doc.body, `<rect x="32" y="74" width="776" height="1" fill="%s"/>`, t.Hairline)
+	doc.endAnim()
+	doc.addWipeRect(32, 74, 776, 1, t.Hairline, "wx", 0.12)
 
 	for i, s := range c.Stack {
 		rowTop := headerH + float64(i)*rowH
+		rowDelay := 0.14 + float64(i)*0.08
 		if i > 0 {
-			fmt.Fprintf(&doc.body, `<rect x="32" y="%s" width="776" height="1" fill="%s"/>`, fmtF(rowTop), t.SubHairline)
+			doc.addWipeRect(32, rowTop, 776, 1, t.SubHairline, "wx", rowDelay-0.04)
 		}
 		baseY := rowTop + 35
+		doc.beginAnim("rise", rowDelay)
 		doc.addText("mono", strings.ToUpper(s.Group), 32, baseY-1, 11.5, 35, t.Muted, "left", "")
 		doc.addText("sans", s.Items, 224, baseY, 15, 0, t.Ink, "left", "")
+		doc.endAnim()
 	}
 
 	return doc.render()
@@ -579,16 +673,21 @@ func buildStack(fonts FontSet, c Content, t Theme) string {
 func buildFooter(fonts FontSet, c Content, t Theme) string {
 	const w, h = 840.0, 148.0
 	doc := newSVGDoc(fonts, w, h, fmt.Sprintf("%s — %s", c.Brand.Name, c.Brand.URLDisplay))
+	doc.style = commonMotionCSS
 	doc.addCardFrame(0, 0, w, h, t)
 
+	doc.beginAnim("rise", 0.06)
 	doc.addMark(32, 34, 24, t, "")
 	doc.addWordmark(c.Brand.Name, 68, 54, 24, -4, t.Ink, t.Accent, false)
+	doc.endAnim()
 
-	fmt.Fprintf(&doc.body, `<rect x="32" y="84" width="776" height="1" fill="%s"/>`, t.Hairline)
-	fmt.Fprintf(&doc.body, `<rect x="32" y="83.5" width="28" height="2" fill="%s"/>`, t.Accent)
+	doc.addWipeRect(32, 84, 776, 1, t.Hairline, "wx", 0.14)
+	doc.addWipeRect(32, 83.5, 28, 2, t.Accent, "wx", 0.10)
 
+	doc.beginAnim("fade", 0.22)
 	doc.addText("mono", c.Brand.FooterNote, 32, 118, 11, 40, t.Muted, "left", "")
 	doc.addText("mono", c.Brand.URLDisplay, 808, 118, 11.5, 15, t.Secondary, "right", "")
+	doc.endAnim()
 
 	return doc.render()
 }
@@ -706,7 +805,7 @@ func generateAll(rootDir string) ([]string, error) {
 	for _, theme := range []Theme{DarkTheme, LightTheme} {
 		suf := "-" + theme.Name + ".svg"
 		files["hero"+suf] = buildHero(fonts, content, theme)
-		files["focus"+suf] = buildSectionHeader(fonts, "Studio & Focus", fmt.Sprintf("%02d DISCIPLINES", len(content.Focus)), theme)
+		files["focus"+suf] = buildSectionHeader(fonts, "Studio & Focus", "DISCIPLINES", theme)
 		files["tile-studio"+suf] = buildFeaturedTile(fonts, content, theme)
 		for i, item := range content.Focus {
 			files["tile-"+item.ID+suf] = buildFocusTile(fonts, i, content, theme)

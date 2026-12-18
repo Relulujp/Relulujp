@@ -62,21 +62,20 @@ func TestLayoutBoundsNoOverflow(t *testing.T) {
 				t.Errorf("focus %s desc[%d] overflows 358px: %.1f", item.ID, li, w)
 			}
 		}
-		idxW := doc.measure("mono", item.Index, 11, 30)
-		kickW := doc.measure("mono", "·  "+item.Kicker, 10.5, 35)
+		kickW := doc.measure("mono", item.Kicker, 10.5, 40)
 		badgeW := doc.measure("mono", item.Badge, 10.5, 30)
-		if idxW+8+kickW+12 > 358-badgeW {
-			t.Errorf("focus %s header overlaps badge: left=%.1f badge=%.1f", item.ID, idxW+8+kickW, badgeW)
+		if kickW+16 > 358-badgeW {
+			t.Errorf("focus %s header overlaps badge: left=%.1f badge=%.1f", item.ID, kickW, badgeW)
 		}
 	}
 
 	// Principles table bounds
 	for _, p := range c.Principles {
-		if w := doc.measure("sansMed", p.Name, 15, 0); 64+w+20 > 268 {
-			t.Errorf("principle %q name collides with desc column: end=%.1f", p.Name, 64+w)
+		if w := doc.measure("sansMed", p.Name, 15, 0); 32+w+24 > 244 {
+			t.Errorf("principle %q name collides with desc column: end=%.1f", p.Name, 32+w)
 		}
-		if w := doc.measure("sans", p.Desc, 14, 0); 268+w > 808 {
-			t.Errorf("principle %q desc overflows 808px: end=%.1f", p.Name, 268+w)
+		if w := doc.measure("sans", p.Desc, 14, 0); 244+w > 808 {
+			t.Errorf("principle %q desc overflows 808px: end=%.1f", p.Name, 244+w)
 		}
 	}
 
@@ -132,6 +131,12 @@ func TestGeneratedSVGsAreValidXMLAndCSPSafe(t *testing.T) {
 		}
 		if strings.Contains(s, "scale(0.01)") || strings.Contains(s, "scale(0.02)") {
 			t.Errorf("%s has over-rounded scale transform", filepath.Base(p))
+		}
+		if !strings.HasPrefix(filepath.Base(p), "icon-") && !strings.Contains(s, "prefers-reduced-motion:no-preference") {
+			t.Errorf("%s missing reduced-motion guarded motion CSS", filepath.Base(p))
+		}
+		if strings.Contains(s, `class="rise" fill=`) || strings.Contains(s, `class="lead"`) {
+			t.Errorf("%s applies transform animation directly onto transformed text group", filepath.Base(p))
 		}
 	}
 }

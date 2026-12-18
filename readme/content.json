@@ -26,7 +26,6 @@
   "focus": [
     {
       "id": "web",
-      "index": "01",
       "kicker": "WEB DIRECTION",
       "badge": "CLOUDFLARE",
       "title": "Web Direction",
@@ -39,7 +38,6 @@
     },
     {
       "id": "tooling",
-      "index": "02",
       "kicker": "NATIVE TOOLING",
       "badge": "SINGLE-BINARY",
       "title": "Native Tooling & Security",
@@ -52,7 +50,6 @@
     },
     {
       "id": "servers",
-      "index": "03",
       "kicker": "GAME SERVERS",
       "badge": "CARBON / OXIDE",
       "title": "Game Server Systems",
@@ -65,7 +62,6 @@
     },
     {
       "id": "ai",
-      "index": "04",
       "kicker": "AI-NATIVE WORKFLOW",
       "badge": "MULTI-AGENT",
       "title": "AI-Native Workflow",
