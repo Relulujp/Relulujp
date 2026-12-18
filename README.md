@@ -1,27 +1,25 @@
-# Relulu.jp
+<a href="https://relulu-studio.pages.dev/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg"><img src="assets/hero-light.svg" width="100%" alt="Relulu.jp — DIGITAL STUDIO (JAPAN) — Security-first web direction, native tooling, and development built on an AI-native workflow."></picture></a>
 
-**Based in Japan** · Security-first web direction, native tooling, and development built on an AI-native workflow.
+<!-- focus:start -->
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/focus-dark.svg"><img src="assets/focus-light.svg" width="100%" alt="Studio &amp; Focus"></picture>
+<a href="https://relulu-studio.pages.dev/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tile-studio-dark.svg"><img src="assets/tile-studio-light.svg" width="100%" alt="Relulu.jp — Digital Studio — Bespoke static web craft, Rust dedicated server engineering, and live event production. (HTML / CSS / WebGL / Cloudflare)"></picture></a>
 
-## Focus
+<a href="https://relulu-studio.pages.dev/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tile-web-dark.svg"><img src="assets/tile-web-light.svg" width="50%" alt="Web Direction — End-to-end architecture, static web craft, strict CSP, accessibility &amp; performance QA. (HTML · CSS · TypeScript)"></picture></a><a href="https://relulu-studio.pages.dev/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tile-tooling-dark.svg"><img src="assets/tile-tooling-light.svg" width="50%" alt="Native Tooling &amp; Security — Pure-Rust and Go CLIs, media utilities, and deterministic security audit guards. (Rust · Go · C++)"></picture></a>
+<a href="https://relulu-studio.pages.dev/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tile-servers-dark.svg"><img src="assets/tile-servers-light.svg" width="50%" alt="Game Server Systems — Design, plugin engineering, and live operation for custom Rust event servers. (C# · Carbon · Oxide)"></picture></a><a href="https://relulu-studio.pages.dev/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tile-ai-dark.svg"><img src="assets/tile-ai-light.svg" width="50%" alt="AI-Native Workflow — Split orchestration, implementation, and independent verification across contexts. (Antigravity · Gemini · MCP)"></picture></a>
+<!-- focus:end -->
 
-- **Web Direction** — End-to-end requirements, structure, static web craft, accessibility and performance QA, and launch on Cloudflare.
-- **Native Tooling & Security** — Pure-Rust and Go single-binary CLIs, media utilities, and deterministic security and audit guards.
-- **Game Server Development** — Design, development, and operation of C# game server plugins (Carbon / Oxide).
-- **AI-Native Workflow** — A multi-agent production workflow built on Antigravity, Gemini, and MCP, splitting orchestration, implementation, and independent verification across separate contexts.
+<!-- principles:start -->
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/principles-dark.svg"><img src="assets/principles-light.svg" width="100%" alt="Principles — Security first: Least privilege, fail-closed boundaries, and protected assets by design. / Design first: Lock acceptance criteria and failure modes before writing code. / Separate verification: Inspect work in an independent context from the implementer. / Human in the loop: Cost, publishing, security boundaries, and irreversible calls stay human. / Reusable craft: Turn every solved problem into a deterministic gate or pattern."></picture>
+<!-- principles:end -->
 
-## Principles
+<!-- stack:start -->
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg"><img src="assets/stack-light.svg" width="100%" alt="Stack — Languages: Rust, Go, C#, TypeScript, C++, HTML5 / CSS3, JavaScript / Platforms: Cloudflare, GitHub / AI Workflow: Antigravity, Gemini, MCP / Spoken: Japanese (Native), English"></picture>
+<!-- stack:end -->
 
-- **Security first** — Secrets, permissions, and entrusted assets are protected by design, not by afterthought. Least privilege, fail-closed boundaries, no shortcuts.
-- **Design first** — Fix acceptance criteria up front, and think about how things break before building them.
-- **Separate verification** — Every piece of work is inspected in an independent context from the one that produced it.
-- **Human in the loop** — Cost, publishing, security boundaries, and irreversible decisions stay with a person.
-- **Reusable craft** — Turn each solved problem into a deterministic gate or reusable pattern for the next job.
+<p>
+<a href="https://relulu-studio.pages.dev/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/icon-web-dark.svg"><img src="assets/icon-web-light.svg" width="22" alt="Website"></picture></a>&nbsp;&nbsp;&nbsp;
+<a href="https://x.com/relulu_jp"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/icon-x-dark.svg"><img src="assets/icon-x-light.svg" width="22" alt="X"></picture></a>&nbsp;&nbsp;&nbsp;
+<a href="https://www.twitch.tv/relulu_jp"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/icon-twitch-dark.svg"><img src="assets/icon-twitch-light.svg" width="22" alt="Twitch"></picture></a>
+</p>
 
-## Stack
-
-- **Programming Languages** — Rust · Go · C# · TypeScript · C++ · HTML / CSS / JavaScript
-- **Tools & Platforms** — Cloudflare · Antigravity · Gemini · MCP · GitHub
-
-## Languages
-
-Japanese (native) · English
+<a href="https://relulu-studio.pages.dev/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/footer-dark.svg"><img src="assets/footer-light.svg" width="100%" alt="Relulu.jp — relulu-studio.pages.dev"></picture></a>

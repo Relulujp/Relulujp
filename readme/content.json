@@ -1,0 +1,133 @@
+{
+  "brand": {
+    "name": "Relulu.jp",
+    "studioLabel": "DIGITAL STUDIO",
+    "location": "JAPAN",
+    "url": "https://relulu-studio.pages.dev/",
+    "urlDisplay": "relulu-studio.pages.dev",
+    "leadLines": [
+      "Security-first web direction, native tooling, and",
+      "development built on an AI-native workflow."
+    ],
+    "disciplines": "WEB DIRECTION  /  NATIVE TOOLING  /  SECURITY  /  GAME SERVERS  /  AI-NATIVE WORKFLOW",
+    "footerNote": "DIGITAL STUDIO  ·  BASED IN JAPAN"
+  },
+  "featured": {
+    "kicker": "OFFICIAL STUDIO",
+    "status": "LIVE",
+    "live": true,
+    "title": "Relulu.jp — Digital Studio",
+    "desc": "Bespoke static web craft, Rust dedicated server engineering, and live event production.",
+    "url": "https://relulu-studio.pages.dev/",
+    "urlDisplay": "relulu-studio.pages.dev",
+    "stack": "HTML / CSS / WebGL / Cloudflare",
+    "badge": "FLAGSHIP"
+  },
+  "focus": [
+    {
+      "id": "web",
+      "kicker": "WEB DIRECTION",
+      "badge": "CLOUDFLARE",
+      "title": "Web Direction",
+      "descLines": [
+        "End-to-end architecture, static web craft,",
+        "strict CSP, accessibility & performance QA."
+      ],
+      "stack": "HTML · CSS · TypeScript",
+      "url": "https://relulu-studio.pages.dev/"
+    },
+    {
+      "id": "tooling",
+      "kicker": "NATIVE TOOLING",
+      "badge": "SINGLE-BINARY",
+      "title": "Native Tooling & Security",
+      "descLines": [
+        "Pure-Rust and Go CLIs, media utilities,",
+        "and deterministic security audit guards."
+      ],
+      "stack": "Rust · Go · C++",
+      "url": "https://relulu-studio.pages.dev/"
+    },
+    {
+      "id": "servers",
+      "kicker": "GAME SERVERS",
+      "badge": "CARBON / OXIDE",
+      "title": "Game Server Systems",
+      "descLines": [
+        "Design, plugin engineering, and live",
+        "operation for custom Rust event servers."
+      ],
+      "stack": "C# · Carbon · Oxide",
+      "url": "https://relulu-studio.pages.dev/"
+    },
+    {
+      "id": "ai",
+      "kicker": "AI-NATIVE WORKFLOW",
+      "badge": "MULTI-AGENT",
+      "title": "AI-Native Workflow",
+      "descLines": [
+        "Split orchestration, implementation, and",
+        "independent verification across contexts."
+      ],
+      "stack": "Antigravity · Gemini · MCP",
+      "url": "https://relulu-studio.pages.dev/"
+    }
+  ],
+  "principles": [
+    {
+      "name": "Security first",
+      "desc": "Least privilege, fail-closed boundaries, and protected assets by design."
+    },
+    {
+      "name": "Design first",
+      "desc": "Lock acceptance criteria and failure modes before writing code."
+    },
+    {
+      "name": "Separate verification",
+      "desc": "Inspect work in an independent context from the implementer."
+    },
+    {
+      "name": "Human in the loop",
+      "desc": "Cost, publishing, security boundaries, and irreversible calls stay human."
+    },
+    {
+      "name": "Reusable craft",
+      "desc": "Turn every solved problem into a deterministic gate or pattern."
+    }
+  ],
+  "stack": [
+    {
+      "group": "Languages",
+      "items": "Rust, Go, C#, TypeScript, C++, HTML5 / CSS3, JavaScript"
+    },
+    {
+      "group": "Platforms",
+      "items": "Cloudflare, GitHub"
+    },
+    {
+      "group": "AI Workflow",
+      "items": "Antigravity, Gemini, MCP"
+    },
+    {
+      "group": "Spoken",
+      "items": "Japanese (Native), English"
+    }
+  ],
+  "socials": [
+    {
+      "id": "web",
+      "label": "Website",
+      "url": "https://relulu-studio.pages.dev/"
+    },
+    {
+      "id": "x",
+      "label": "X",
+      "url": "https://x.com/relulu_jp"
+    },
+    {
+      "id": "twitch",
+      "label": "Twitch",
+      "url": "https://www.twitch.tv/relulu_jp"
+    }
+  ]
+}
