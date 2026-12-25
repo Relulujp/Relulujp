@@ -26,16 +26,36 @@ type FontData struct {
 
 type FontSet map[string]FontData
 
+type FocusItem struct {
+	ID        string   `json:"id"`
+	Kicker    string   `json:"kicker"`
+	Badge     string   `json:"badge"`
+	Title     string   `json:"title"`
+	DescLines []string `json:"descLines"`
+	Stack     string   `json:"stack"`
+	URL       string   `json:"url"`
+}
+
+type SocialItem struct {
+	ID      string `json:"id"`
+	Label   string `json:"label"`
+	Kicker  string `json:"kicker"`
+	Handle  string `json:"handle"`
+	URL     string `json:"url"`
+	Primary bool   `json:"primary"`
+}
+
 type Content struct {
 	Brand struct {
-		Name        string   `json:"name"`
-		StudioLabel string   `json:"studioLabel"`
-		Location    string   `json:"location"`
-		URL         string   `json:"url"`
-		URLDisplay  string   `json:"urlDisplay"`
-		LeadLines   []string `json:"leadLines"`
-		Disciplines string   `json:"disciplines"`
-		FooterNote  string   `json:"footerNote"`
+		Name         string   `json:"name"`
+		StudioLabel  string   `json:"studioLabel"`
+		Location     string   `json:"location"`
+		URL          string   `json:"url"`
+		URLDisplay   string   `json:"urlDisplay"`
+		ContactEmail string   `json:"contactEmail"`
+		LeadLines    []string `json:"leadLines"`
+		Disciplines  string   `json:"disciplines"`
+		FooterNote   string   `json:"footerNote"`
 	} `json:"brand"`
 	Featured struct {
 		Kicker     string `json:"kicker"`
@@ -48,15 +68,7 @@ type Content struct {
 		Stack      string `json:"stack"`
 		Badge      string `json:"badge"`
 	} `json:"featured"`
-	Focus []struct {
-		ID        string   `json:"id"`
-		Kicker    string   `json:"kicker"`
-		Badge     string   `json:"badge"`
-		Title     string   `json:"title"`
-		DescLines []string `json:"descLines"`
-		Stack     string   `json:"stack"`
-		URL       string   `json:"url"`
-	} `json:"focus"`
+	Focus      []FocusItem `json:"focus"`
 	Principles []struct {
 		Name string `json:"name"`
 		Desc string `json:"desc"`
@@ -65,14 +77,7 @@ type Content struct {
 		Group string `json:"group"`
 		Items string `json:"items"`
 	} `json:"stack"`
-	Socials []struct {
-		ID      string `json:"id"`
-		Label   string `json:"label"`
-		Kicker  string `json:"kicker"`
-		Handle  string `json:"handle"`
-		URL     string `json:"url"`
-		Primary bool   `json:"primary"`
-	} `json:"socials"`
+	Socials []SocialItem `json:"socials"`
 }
 
 type Theme struct {
@@ -85,10 +90,10 @@ type Theme struct {
 	Secondary   string
 	Muted       string
 	Accent      string
+	AccentText  string
 	BadgeBg     string
 	BadgeBorder string
 	MarkBg      string
-	IconFill    string
 }
 
 var (
@@ -99,13 +104,13 @@ var (
 		Hairline:    "#28282d",
 		SubHairline: "#1d1d21",
 		Ink:         "#f5f5f5",
-		Secondary:   "#a4a8b0",
-		Muted:       "#6e727b",
+		Secondary:   "#b5bac4",
+		Muted:       "#888e9c",
 		Accent:      "#ff1e3c",
+		AccentText:  "#ff475f",
 		BadgeBg:     "#19191d",
 		BadgeBorder: "#2d2d34",
 		MarkBg:      "#1a1a1e",
-		IconFill:    "#a4a8b0",
 	}
 	LightTheme = Theme{
 		Name:        "light",
@@ -114,13 +119,13 @@ var (
 		Hairline:    "#d5d2cc",
 		SubHairline: "#e3e0da",
 		Ink:         "#1b1d21",
-		Secondary:   "#52565f",
-		Muted:       "#7a7e87",
+		Secondary:   "#454952",
+		Muted:       "#595d66",
 		Accent:      "#ff1e3c",
+		AccentText:  "#b81128",
 		BadgeBg:     "#eae8e3",
 		BadgeBorder: "#d2cfc8",
 		MarkBg:      "#101010",
-		IconFill:    "#52565f",
 	}
 )
 
@@ -261,7 +266,6 @@ func (d *svgDoc) addWordmark(text string, x, y, size, tracking float64, primaryF
 	scale := size / float64(fd.UnitsPerEm)
 
 	if animate {
-		// Stroke draw layer
 		fmt.Fprintf(&d.body, `<g class="wm-stroke" fill="none" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" transform="translate(%s %s) scale(%s)">`,
 			fmtF(x), fmtF(y), fmtScale(scale))
 		pen := 0.0
@@ -282,7 +286,6 @@ func (d *svgDoc) addWordmark(text string, x, y, size, tracking float64, primaryF
 		}
 		d.body.WriteString(`</g>`)
 
-		// Fill reveal layer
 		fmt.Fprintf(&d.body, `<g class="wm-fill" transform="translate(%s %s) scale(%s)">`,
 			fmtF(x), fmtF(y), fmtScale(scale))
 		pen = 0.0
@@ -305,7 +308,6 @@ func (d *svgDoc) addWordmark(text string, x, y, size, tracking float64, primaryF
 		return
 	}
 
-	// Static crisp wordmark (for footer)
 	fmt.Fprintf(&d.body, `<g transform="translate(%s %s) scale(%s)">`, fmtF(x), fmtF(y), fmtScale(scale))
 	pen := 0.0
 	for _, r := range text {
@@ -322,7 +324,7 @@ func (d *svgDoc) addWordmark(text string, x, y, size, tracking float64, primaryF
 	d.body.WriteString(`</g>`)
 }
 
-// addMark draws Relulu.jp's official diagonal-split geometric mark from W:\HP\Relulu.
+// addMark draws Relulu.jp's official diagonal-split geometric mark.
 func (d *svgDoc) addMark(x, y, size float64, t Theme, class string) {
 	s := size / 32.0
 	clsAttr := ""
@@ -331,7 +333,7 @@ func (d *svgDoc) addMark(x, y, size float64, t Theme, class string) {
 	}
 	fmt.Fprintf(&d.body,
 		`<g%s transform="translate(%s %s) scale(%s)"><rect width="32" height="32" rx="2" fill="%s"/><polygon points="8,8 21.6,8 12.8,16.8 15.2,19.2 24,10.4 24,24 8,24" fill="%s"/></g>`,
-		clsAttr, fmtF(x), fmtF(y), fmtF(s), t.MarkBg, t.Accent)
+		clsAttr, fmtF(x), fmtF(y), fmtScale(s), t.MarkBg, t.Accent)
 }
 
 func (d *svgDoc) addExternalArrow(x, y float64, stroke string) {
@@ -360,8 +362,8 @@ func (d *svgDoc) addBadge(rightX, baselineY float64, text string, t Theme, accen
 	border := t.BadgeBorder
 	ink := t.Muted
 	if accent {
-		border = t.Accent
-		ink = t.Accent
+		border = t.AccentText
+		ink = t.AccentText
 	}
 	fmt.Fprintf(&d.body, `<rect x="%s" y="%s" width="%s" height="%s" rx="2" fill="%s" stroke="%s" stroke-width="1"/>`,
 		fmtF(bx+0.5), fmtF(by+0.5), fmtF(bw-1), fmtF(bh-1), bg, border)
@@ -397,18 +399,30 @@ func (d *svgDoc) addWipeRect(x, y, w, h float64, fill, class string, delaySec fl
 	}
 }
 
-const commonMotionCSS = `@media (prefers-reduced-motion:no-preference){` +
-	`@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}` +
-	`@keyframes fade{from{opacity:0}to{opacity:1}}` +
-	`@keyframes wipeX{from{transform:scaleX(0)}to{transform:scaleX(1)}}` +
-	`@keyframes wipeY{from{transform:scaleY(0)}to{transform:scaleY(1)}}` +
-	`@keyframes ping{0%{transform:scale(1);opacity:.65}65%{transform:scale(2.6);opacity:0}100%{transform:scale(2.6);opacity:0}}` +
-	`.rise{animation:rise .55s cubic-bezier(.22,1,.36,1) both}` +
-	`.fade{animation:fade .48s ease-out both}` +
-	`.wx{transform-box:fill-box;transform-origin:0 50%;animation:wipeX .62s cubic-bezier(.22,1,.36,1) both}` +
-	`.wy{transform-box:fill-box;transform-origin:50% 0;animation:wipeY .48s cubic-bezier(.22,1,.36,1) both}` +
-	`.ping{transform-box:fill-box;transform-origin:50% 50%;animation:ping 2.8s cubic-bezier(.22,1,.36,1) infinite}` +
-	`}`
+func motionCSS(uses ...string) string {
+	var base, kf, rules strings.Builder
+	for _, u := range uses {
+		switch u {
+		case "rise":
+			kf.WriteString(`@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}`)
+			rules.WriteString(`.rise{animation:rise .55s cubic-bezier(.22,1,.36,1) both}`)
+		case "fade":
+			kf.WriteString(`@keyframes fade{from{opacity:0}to{opacity:1}}`)
+			rules.WriteString(`.fade{animation:fade .48s ease-out both}`)
+		case "wx":
+			kf.WriteString(`@keyframes wipeX{from{transform:scaleX(0)}to{transform:scaleX(1)}}`)
+			rules.WriteString(`.wx{transform-box:fill-box;transform-origin:0 50%;animation:wipeX .62s cubic-bezier(.22,1,.36,1) both}`)
+		case "wy":
+			kf.WriteString(`@keyframes wipeY{from{transform:scaleY(0)}to{transform:scaleY(1)}}`)
+			rules.WriteString(`.wy{transform-box:fill-box;transform-origin:50% 0;animation:wipeY .48s cubic-bezier(.22,1,.36,1) both}`)
+		case "ping":
+			base.WriteString(`.ping{opacity:0}`)
+			kf.WriteString(`@keyframes ping{0%{transform:scale(1);opacity:.65}65%{transform:scale(2.6);opacity:0}100%{transform:scale(2.6);opacity:0}}`)
+			rules.WriteString(`.ping{transform-box:fill-box;transform-origin:50% 50%;animation:ping 2.8s cubic-bezier(.22,1,.36,1) infinite}`)
+		}
+	}
+	return base.String() + `@media (prefers-reduced-motion:no-preference){` + kf.String() + rules.String() + `}`
+}
 
 func (d *svgDoc) render() string {
 	var sb strings.Builder
@@ -431,10 +445,53 @@ func (d *svgDoc) render() string {
 	return sb.String()
 }
 
+func heroAria(c Content) string {
+	return fmt.Sprintf("%s — %s (%s) — %s", c.Brand.Name, c.Brand.StudioLabel, c.Brand.Location, strings.Join(c.Brand.LeadLines, " "))
+}
+
+func featuredAria(c Content) string {
+	f := c.Featured
+	return fmt.Sprintf("%s — %s — %s", f.Title, f.Desc, f.Stack)
+}
+
+func focusAria(item FocusItem) string {
+	return fmt.Sprintf("%s — %s — %s", item.Title, strings.Join(item.DescLines, " "), item.Stack)
+}
+
+func principlesAria(c Content) string {
+	parts := make([]string, 0, len(c.Principles))
+	for _, p := range c.Principles {
+		parts = append(parts, p.Name+": "+p.Desc)
+	}
+	return "Principles — " + strings.Join(parts, " / ")
+}
+
+func stackAria(c Content) string {
+	parts := make([]string, 0, len(c.Stack))
+	for _, s := range c.Stack {
+		parts = append(parts, s.Group+": "+s.Items)
+	}
+	return "Stack — " + strings.Join(parts, " / ")
+}
+
+func linkAria(s SocialItem) string {
+	return fmt.Sprintf("%s — %s (%s)", s.Label, s.Kicker, s.Handle)
+}
+
+func footerTextRight(c Content) string {
+	if c.Brand.ContactEmail != "" {
+		return fmt.Sprintf("%s  ·  %s", c.Brand.URLDisplay, c.Brand.ContactEmail)
+	}
+	return c.Brand.URLDisplay
+}
+
+func footerAria(c Content) string {
+	return fmt.Sprintf("%s — %s", c.Brand.Name, footerTextRight(c))
+}
+
 func buildHero(fonts FontSet, c Content, t Theme) string {
 	const w, h = 840.0, 412.0
-	aria := fmt.Sprintf("%s — %s (%s) — %s", c.Brand.Name, c.Brand.StudioLabel, c.Brand.Location, strings.Join(c.Brand.LeadLines, " "))
-	doc := newSVGDoc(fonts, w, h, aria)
+	doc := newSVGDoc(fonts, w, h, heroAria(c))
 	doc.extraDefs = fmt.Sprintf(
 		`<clipPath id="rc"><rect x="32" y="214" width="776" height="4"/></clipPath>`+
 			`<linearGradient id="sg" x1="0" y1="0" x2="1" y2="0">`+
@@ -463,29 +520,24 @@ func buildHero(fonts FontSet, c Content, t Theme) string {
 
 	doc.addCardFrame(0, 0, w, h, t)
 
-	// Top architectural header row (immediately anchored at t=0, live crimson beacon ring)
 	doc.addMark(32, 34, 28, t, "")
 	statusText := fmt.Sprintf("%s  ·  %s", c.Brand.StudioLabel, c.Brand.Location)
 	statusW := doc.measure("mono", statusText, 11.5, 50)
 	doc.addBeaconDot(808-statusW-14, 48, 3.5, t.Accent)
 	doc.addText("mono", statusText, 808, 52, 11.5, 50, t.Secondary, "right", "")
 
-	// Monumental animated wordmark
 	doc.addWordmark(c.Brand.Name, 32, 182, 74, -8, t.Ink, t.Accent, true)
 
-	// Animated hairline rule + crimson index bar + ambient architectural highlight sweep
 	doc.addWipeRect(32, 216, 776, 1, t.Hairline, "wx", 0.40)
 	doc.addWipeRect(32, 215.5, 44, 2, t.Accent, "wx", 0.34)
 	doc.body.WriteString(`<g clip-path="url(#rc)"><rect class="sweep" x="32" y="215.5" width="96" height="2" fill="url(#sg)"/></g>`)
 
-	// Two-line lead statement with staggered architectural glide
 	for i, line := range c.Brand.LeadLines {
 		doc.beginAnim("rise", 0.54+float64(i)*0.10)
 		doc.addText("sans", line, 32, 260+float64(i)*30, 18.5, 0, t.Ink, "left", "")
 		doc.endAnim()
 	}
 
-	// Bottom architectural rail
 	doc.addWipeRect(32, 338, 776, 1, t.SubHairline, "wx", 0.68)
 	doc.beginAnim("fade", 0.78)
 	doc.addText("mono", c.Brand.Disciplines, 32, 374, 10.5, 22, t.Muted, "left", "")
@@ -498,7 +550,7 @@ func buildHero(fonts FontSet, c Content, t Theme) string {
 func buildSectionHeader(fonts FontSet, title, meta string, t Theme) string {
 	const w, h = 840.0, 68.0
 	doc := newSVGDoc(fonts, w, h, title+" — "+meta)
-	doc.style = commonMotionCSS
+	doc.style = motionCSS("rise", "fade", "wx", "wy")
 	doc.addWipeRect(0, 26, 3, 20, t.Accent, "wy", 0.04)
 	doc.beginAnim("rise", 0.08)
 	doc.addText("display", title, 14, 44, 24, 0, t.Ink, "left", "")
@@ -513,12 +565,14 @@ func buildSectionHeader(fonts FontSet, title, meta string, t Theme) string {
 func buildFeaturedTile(fonts FontSet, c Content, t Theme) string {
 	const w, h = 840.0, 182.0
 	f := c.Featured
-	aria := fmt.Sprintf("%s — %s — %s", f.Title, f.Desc, f.Stack)
-	doc := newSVGDoc(fonts, w, h, aria)
-	doc.style = `.ping{opacity:0}` + commonMotionCSS
+	doc := newSVGDoc(fonts, w, h, featuredAria(c))
+	if f.Live {
+		doc.style = motionCSS("rise", "fade", "wx", "ping")
+	} else {
+		doc.style = motionCSS("rise", "fade", "wx")
+	}
 	doc.addCardFrame(0, 0, w, h, t)
 
-	// Top row with live crimson beacon
 	kickerX := 32.0
 	if f.Live {
 		doc.addBeaconDot(36, 36, 3.5, t.Accent)
@@ -530,7 +584,6 @@ func buildFeaturedTile(fonts FontSet, c Content, t Theme) string {
 	doc.addExternalArrow(801, 32, t.Muted)
 	doc.endAnim()
 
-	// Main title + desc with follow-through glide
 	doc.beginAnim("rise", 0.12)
 	doc.addText("display", f.Title, 32, 92, 28, -4, t.Ink, "left", "")
 	doc.endAnim()
@@ -538,7 +591,6 @@ func buildFeaturedTile(fonts FontSet, c Content, t Theme) string {
 	doc.addText("sans", f.Desc, 32, 124, 14.5, 0, t.Secondary, "left", "")
 	doc.endAnim()
 
-	// Bottom metadata row
 	doc.addWipeRect(32, 142, 776, 1, t.SubHairline, "wx", 0.24)
 	doc.beginAnim("fade", 0.30)
 	doc.addText("mono", f.Stack, 32, 166, 11.5, 15, t.Muted, "left", "")
@@ -551,9 +603,8 @@ func buildFeaturedTile(fonts FontSet, c Content, t Theme) string {
 func buildFocusTile(fonts FontSet, idx int, c Content, t Theme) string {
 	const w, h = 420.0, 196.0
 	item := c.Focus[idx]
-	isRight := idx%2 == 1
 	cardX := 0.0
-	if isRight {
+	if idx%2 == 1 {
 		cardX = 6.0
 	}
 	const cardW = 414.0
@@ -561,33 +612,31 @@ func buildFocusTile(fonts FontSet, idx int, c Content, t Theme) string {
 	padR := cardX + cardW - 28.0
 	baseDelay := float64(idx) * 0.09
 
-	aria := fmt.Sprintf("%s — %s — %s", item.Title, strings.Join(item.DescLines, " "), item.Stack)
-	doc := newSVGDoc(fonts, w, h, aria)
-	doc.style = commonMotionCSS
+	doc := newSVGDoc(fonts, w, h, focusAria(item))
+	doc.style = motionCSS("rise", "fade", "wx")
 	doc.addCardFrame(cardX, 0, cardW, h, t)
 
-	// Top kicker without index numbers
 	doc.beginAnim("fade", baseDelay)
 	doc.addText("mono", item.Kicker, padL, 38, 10.5, 40, t.Secondary, "left", "")
 	doc.addText("mono", item.Badge, padR, 38, 10.5, 30, t.Muted, "right", "")
 	doc.endAnim()
 
-	// Title
 	doc.beginAnim("rise", baseDelay+0.08)
 	doc.addText("display", item.Title, padL, 84, 21.5, -4, t.Ink, "left", "")
 	doc.endAnim()
 
-	// Description lines
 	doc.beginAnim("rise", baseDelay+0.16)
 	for i, line := range item.DescLines {
 		doc.addText("sans", line, padL, 114+float64(i)*21, 13.5, 0, t.Secondary, "left", "")
 	}
 	doc.endAnim()
 
-	// Bottom rail
 	doc.addWipeRect(padL, 156, padR-padL, 1, t.SubHairline, "wx", baseDelay+0.22)
 	doc.beginAnim("fade", baseDelay+0.28)
 	doc.addText("mono", item.Stack, padL, 178, 11, 15, t.Muted, "left", "")
+	if item.URL != "" {
+		doc.addExternalArrow(padR-7, 170.5, t.Muted)
+	}
 	doc.endAnim()
 
 	return doc.render()
@@ -599,15 +648,10 @@ func buildPrinciples(fonts FontSet, c Content, t Theme) string {
 	const rowH = 60.0
 	h := headerH + float64(len(c.Principles))*rowH + 16.0
 
-	parts := make([]string, 0, len(c.Principles))
-	for _, p := range c.Principles {
-		parts = append(parts, p.Name+": "+p.Desc)
-	}
-	doc := newSVGDoc(fonts, w, h, "Principles — "+strings.Join(parts, " / "))
-	doc.style = commonMotionCSS
+	doc := newSVGDoc(fonts, w, h, principlesAria(c))
+	doc.style = motionCSS("rise", "fade", "wx", "wy")
 	doc.addCardFrame(0, 0, w, h, t)
 
-	// Card Header
 	doc.addWipeRect(32, 34, 3, 20, t.Accent, "wy", 0.04)
 	doc.beginAnim("rise", 0.08)
 	doc.addText("display", "Principles", 46, 52, 24, 0, t.Ink, "left", "")
@@ -639,15 +683,10 @@ func buildStack(fonts FontSet, c Content, t Theme) string {
 	const rowH = 58.0
 	h := headerH + float64(len(c.Stack))*rowH + 16.0
 
-	parts := make([]string, 0, len(c.Stack))
-	for _, s := range c.Stack {
-		parts = append(parts, s.Group+": "+s.Items)
-	}
-	doc := newSVGDoc(fonts, w, h, "Stack — "+strings.Join(parts, " / "))
-	doc.style = commonMotionCSS
+	doc := newSVGDoc(fonts, w, h, stackAria(c))
+	doc.style = motionCSS("rise", "fade", "wx", "wy")
 	doc.addCardFrame(0, 0, w, h, t)
 
-	// Card Header
 	doc.addWipeRect(32, 34, 3, 20, t.Accent, "wy", 0.04)
 	doc.beginAnim("rise", 0.08)
 	doc.addText("display", "Stack", 46, 52, 24, 0, t.Ink, "left", "")
@@ -675,8 +714,8 @@ func buildStack(fonts FontSet, c Content, t Theme) string {
 
 func buildFooter(fonts FontSet, c Content, t Theme) string {
 	const w, h = 840.0, 148.0
-	doc := newSVGDoc(fonts, w, h, fmt.Sprintf("%s — %s", c.Brand.Name, c.Brand.URLDisplay))
-	doc.style = commonMotionCSS
+	doc := newSVGDoc(fonts, w, h, footerAria(c))
+	doc.style = motionCSS("rise", "fade", "wx")
 	doc.addCardFrame(0, 0, w, h, t)
 
 	doc.beginAnim("rise", 0.06)
@@ -689,10 +728,17 @@ func buildFooter(fonts FontSet, c Content, t Theme) string {
 
 	doc.beginAnim("fade", 0.22)
 	doc.addText("mono", c.Brand.FooterNote, 32, 118, 11, 40, t.Muted, "left", "")
-	doc.addText("mono", c.Brand.URLDisplay, 808, 118, 11.5, 15, t.Secondary, "right", "")
+	doc.addText("mono", footerTextRight(c), 808, 118, 11.5, 15, t.Secondary, "right", "")
 	doc.endAnim()
 
 	return doc.render()
+}
+
+var knownSocialIDs = map[string]bool{
+	"web":    true,
+	"pip":    true,
+	"x":      true,
+	"twitch": true,
 }
 
 func (d *svgDoc) addSocialIcon(id string, x, y, size float64, color string) {
@@ -701,6 +747,9 @@ func (d *svgDoc) addSocialIcon(id string, x, y, size float64, color string) {
 	case "web":
 		fmt.Fprintf(&d.body, `<g transform="translate(%s %s) scale(%s)" fill="none" stroke="%s" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5a14.5 14.5 0 0 1 0 19 14.5 14.5 0 0 1 0-19Z"/></g>`,
 			fmtF(x), fmtF(y), fmtScale(s), color)
+	case "pip":
+		fmt.Fprintf(&d.body, `<g transform="translate(%s %s) scale(%s)" fill="none" stroke="%s" stroke-width="1.9" stroke-linecap="square" stroke-linejoin="miter"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><circle cx="7" cy="7" r="0.9" fill="%s" stroke="none"/><circle cx="7" cy="17" r="0.9" fill="%s" stroke="none"/><path d="M11 7h6M11 17h6"/></g>`,
+			fmtF(x), fmtF(y), fmtScale(s), color, color, color)
 	case "x":
 		fmt.Fprintf(&d.body, `<g transform="translate(%s %s) scale(%s)" fill="%s"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></g>`,
 			fmtF(x), fmtF(y), fmtScale(s), color)
@@ -711,31 +760,40 @@ func (d *svgDoc) addSocialIcon(id string, x, y, size float64, color string) {
 }
 
 func buildLinkCard(fonts FontSet, idx int, c Content, t Theme) string {
-	const w, h = 280.0, 118.0
-	const cardW = 274.0
+	const w, h = 420.0, 118.0
+	const cardW = 414.0
 	item := c.Socials[idx]
-	cardX := float64(idx) * 3.0
-	padL := cardX + 22.0
-	padR := cardX + cardW - 22.0
+	cardX := 0.0
+	if idx%2 == 1 {
+		cardX = 6.0
+	}
+	padL := cardX + 28.0
+	padR := cardX + cardW - 28.0
 	baseDelay := float64(idx) * 0.08
 
-	aria := fmt.Sprintf("%s — %s (%s)", item.Label, item.Kicker, item.Handle)
-	doc := newSVGDoc(fonts, w, h, aria)
-	doc.style = commonMotionCSS
+	doc := newSVGDoc(fonts, w, h, linkAria(item))
+	doc.style = motionCSS("rise", "fade", "wx")
+	if item.Primary {
+		doc.extraDefs = fmt.Sprintf(
+			`<clipPath id="cc"><rect x="%s" y="0.5" width="%s" height="%s" rx="2"/></clipPath>`,
+			fmtF(cardX+0.5), fmtF(cardW-1), fmtF(h-1))
+	}
 	doc.addCardFrame(cardX, 0, cardW, h, t)
 
 	iconColor := t.Secondary
 	arrowColor := t.Muted
 	if item.Primary {
-		doc.addWipeRect(cardX+1, 1, cardW-2, 2.5, t.Accent, "wx", baseDelay+0.04)
-		iconColor = t.Accent
-		arrowColor = t.Accent
+		doc.body.WriteString(`<g clip-path="url(#cc)">`)
+		doc.addWipeRect(cardX+0.5, 0.5, cardW-1, 3.0, t.Accent, "wx", baseDelay+0.04)
+		doc.body.WriteString(`</g>`)
+		iconColor = t.AccentText
+		arrowColor = t.AccentText
 	}
 
 	doc.beginAnim("fade", baseDelay)
 	doc.addSocialIcon(item.ID, padL, 20, 16, iconColor)
 	doc.addText("mono", item.Kicker, padL+24, 32, 10.5, 35, t.Secondary, "left", "")
-	doc.addExternalArrow(padR-8, 24, arrowColor)
+	doc.addExternalArrow(padR-7, 24.5, arrowColor)
 	doc.endAnim()
 
 	doc.beginAnim("rise", baseDelay+0.08)
@@ -755,64 +813,60 @@ func pictureTag(base, width, alt string) string {
 		base, base, width, html.EscapeString(alt))
 }
 
+func anchorPicture(href, base, width, alt string) string {
+	pic := pictureTag(base, width, alt)
+	if href == "" {
+		return pic
+	}
+	return fmt.Sprintf(`<a href="%s">%s</a>`, html.EscapeString(href), pic)
+}
+
 func buildReadme(c Content) string {
 	var sb strings.Builder
 
-	// Hero
-	heroAlt := fmt.Sprintf("%s — %s (%s) — %s", c.Brand.Name, c.Brand.StudioLabel, c.Brand.Location, strings.Join(c.Brand.LeadLines, " "))
-	fmt.Fprintf(&sb, "<a href=\"%s\">%s</a>\n\n", c.Brand.URL, pictureTag("hero", "100%", heroAlt))
+	fmt.Fprintf(&sb, "%s\n\n", anchorPicture(c.Brand.URL, "hero", "100%", heroAria(c)))
 
-	// Studio & Focus
 	sb.WriteString("<!-- focus:start -->\n")
-	fmt.Fprintf(&sb, "%s\n", pictureTag("focus", "100%", "Studio & Focus"))
-	featAlt := fmt.Sprintf("%s — %s (%s)", c.Featured.Title, c.Featured.Desc, c.Featured.Stack)
-	fmt.Fprintf(&sb, "<a href=\"%s\">%s</a>\n\n", c.Featured.URL, pictureTag("tile-studio", "100%", featAlt))
+	fmt.Fprintf(&sb, "%s\n", pictureTag("focus", "100%", "Studio & Focus — DISCIPLINES"))
+	fmt.Fprintf(&sb, "%s\n\n", anchorPicture(c.Featured.URL, "tile-studio", "100%", featuredAria(c)))
 
 	for i := 0; i < len(c.Focus); i += 2 {
 		left := c.Focus[i]
-		leftAlt := fmt.Sprintf("%s — %s (%s)", left.Title, strings.Join(left.DescLines, " "), left.Stack)
 		if i+1 < len(c.Focus) {
 			right := c.Focus[i+1]
-			rightAlt := fmt.Sprintf("%s — %s (%s)", right.Title, strings.Join(right.DescLines, " "), right.Stack)
-			fmt.Fprintf(&sb, "<a href=\"%s\">%s</a><a href=\"%s\">%s</a>\n",
-				left.URL, pictureTag("tile-"+left.ID, "50%", leftAlt),
-				right.URL, pictureTag("tile-"+right.ID, "50%", rightAlt))
+			fmt.Fprintf(&sb, "%s%s\n",
+				anchorPicture(left.URL, "tile-"+left.ID, "50%", focusAria(left)),
+				anchorPicture(right.URL, "tile-"+right.ID, "50%", focusAria(right)))
 		} else {
-			fmt.Fprintf(&sb, "<a href=\"%s\">%s</a>\n", left.URL, pictureTag("tile-"+left.ID, "100%", leftAlt))
+			fmt.Fprintf(&sb, "%s\n", anchorPicture(left.URL, "tile-"+left.ID, "100%", focusAria(left)))
 		}
 	}
 	sb.WriteString("<!-- focus:end -->\n\n")
 
-	// Principles
 	sb.WriteString("<!-- principles:start -->\n")
-	pParts := make([]string, 0, len(c.Principles))
-	for _, p := range c.Principles {
-		pParts = append(pParts, p.Name+": "+p.Desc)
-	}
-	fmt.Fprintf(&sb, "%s\n", pictureTag("principles", "100%", "Principles — "+strings.Join(pParts, " / ")))
+	fmt.Fprintf(&sb, "%s\n", pictureTag("principles", "100%", principlesAria(c)))
 	sb.WriteString("<!-- principles:end -->\n\n")
 
-	// Stack
 	sb.WriteString("<!-- stack:start -->\n")
-	sParts := make([]string, 0, len(c.Stack))
-	for _, s := range c.Stack {
-		sParts = append(sParts, s.Group+": "+s.Items)
-	}
-	fmt.Fprintf(&sb, "%s\n", pictureTag("stack", "100%", "Stack — "+strings.Join(sParts, " / ")))
+	fmt.Fprintf(&sb, "%s\n", pictureTag("stack", "100%", stackAria(c)))
 	sb.WriteString("<!-- stack:end -->\n\n")
 
-	// Links
 	sb.WriteString("<!-- links:start -->\n")
 	fmt.Fprintf(&sb, "%s\n", pictureTag("links", "100%", "Links — OFFICIAL CHANNELS"))
-	for _, s := range c.Socials {
-		alt := fmt.Sprintf("%s — %s (%s)", s.Label, s.Kicker, s.Handle)
-		fmt.Fprintf(&sb, "<a href=\"%s\">%s</a>", s.URL, pictureTag("link-"+s.ID, "33.33%", alt))
+	for i := 0; i < len(c.Socials); i += 2 {
+		left := c.Socials[i]
+		if i+1 < len(c.Socials) {
+			right := c.Socials[i+1]
+			fmt.Fprintf(&sb, "%s%s\n",
+				anchorPicture(left.URL, "link-"+left.ID, "50%", linkAria(left)),
+				anchorPicture(right.URL, "link-"+right.ID, "50%", linkAria(right)))
+		} else {
+			fmt.Fprintf(&sb, "%s\n", anchorPicture(left.URL, "link-"+left.ID, "100%", linkAria(left)))
+		}
 	}
-	sb.WriteString("\n<!-- links:end -->\n\n")
+	sb.WriteString("<!-- links:end -->\n\n")
 
-	// Footer
-	footerAlt := fmt.Sprintf("%s — %s", c.Brand.Name, c.Brand.URLDisplay)
-	fmt.Fprintf(&sb, "<a href=\"%s\">%s</a>\n", c.Brand.URL, pictureTag("footer", "100%", footerAlt))
+	fmt.Fprintf(&sb, "%s\n", anchorPicture(c.Brand.URL, "footer", "100%", footerAria(c)))
 
 	return sb.String()
 }
@@ -837,6 +891,11 @@ func generateAll(rootDir string) ([]string, error) {
 	var content Content
 	if err := json.Unmarshal(contentBytes, &content); err != nil {
 		return nil, fmt.Errorf("parse content.json: %w", err)
+	}
+	for _, s := range content.Socials {
+		if !knownSocialIDs[s.ID] {
+			return nil, fmt.Errorf("unknown social id %q", s.ID)
+		}
 	}
 
 	if err := os.MkdirAll(assetsDir, 0o755); err != nil {

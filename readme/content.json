@@ -5,6 +5,7 @@
     "location": "JAPAN",
     "url": "https://relulu-studio.pages.dev/",
     "urlDisplay": "relulu-studio.pages.dev",
+    "contactEmail": "ftlelu9@gmail.com",
     "leadLines": [
       "Security-first web direction, native tooling, and",
       "development built on an AI-native workflow."
@@ -46,7 +47,7 @@
         "and deterministic security audit guards."
       ],
       "stack": "Rust · Blood · Go · C++",
-      "url": "https://relulu-studio.pages.dev/"
+      "url": "https://github.com/Relulujp/laminar"
     },
     {
       "id": "servers",
@@ -58,7 +59,7 @@
         "operation for custom Rust event servers."
       ],
       "stack": "C# · Carbon · Oxide",
-      "url": "https://relulu-studio.pages.dev/"
+      "url": "https://samuraiofficial.wixsite.com/pip-streamer-server"
     },
     {
       "id": "ai",
@@ -70,7 +71,7 @@
         "independent verification across contexts."
       ],
       "stack": "Antigravity · Gemini · MCP",
-      "url": "https://relulu-studio.pages.dev/"
+      "url": ""
     }
   ],
   "principles": [
@@ -121,6 +122,13 @@
       "handle": "relulu-studio.pages.dev",
       "url": "https://relulu-studio.pages.dev/",
       "primary": true
+    },
+    {
+      "id": "pip",
+      "label": "P.I.P",
+      "kicker": "EVENT SERVER",
+      "handle": "samuraiofficial.wixsite.com/pip-streamer-server",
+      "url": "https://samuraiofficial.wixsite.com/pip-streamer-server"
     },
     {
       "id": "x",
