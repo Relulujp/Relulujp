@@ -42,10 +42,10 @@
       "badge": "SINGLE-BINARY",
       "title": "Native Tooling & Security",
       "descLines": [
-        "Pure-Rust and Go CLIs, media utilities,",
+        "Pure-Rust and Blood CLIs, media utilities,",
         "and deterministic security audit guards."
       ],
-      "stack": "Rust · Go · C++",
+      "stack": "Rust · Blood · Go · C++",
       "url": "https://relulu-studio.pages.dev/"
     },
     {
@@ -98,7 +98,7 @@
   "stack": [
     {
       "group": "Languages",
-      "items": "Rust, Go, C#, TypeScript, C++, HTML5 / CSS3, JavaScript"
+      "items": "Rust, Blood, Go, C#, TypeScript, C++, HTML5 / CSS3, JavaScript"
     },
     {
       "group": "Platforms",
@@ -116,17 +116,24 @@
   "socials": [
     {
       "id": "web",
-      "label": "Website",
-      "url": "https://relulu-studio.pages.dev/"
+      "label": "Official Website",
+      "kicker": "OFFICIAL STUDIO",
+      "handle": "relulu-studio.pages.dev",
+      "url": "https://relulu-studio.pages.dev/",
+      "primary": true
     },
     {
       "id": "x",
       "label": "X",
+      "kicker": "UPDATES",
+      "handle": "@relulu_jp",
       "url": "https://x.com/relulu_jp"
     },
     {
       "id": "twitch",
       "label": "Twitch",
+      "kicker": "LIVE STREAM",
+      "handle": "twitch.tv/relulu_jp",
       "url": "https://www.twitch.tv/relulu_jp"
     }
   ]

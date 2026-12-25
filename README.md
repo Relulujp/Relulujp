@@ -4,7 +4,7 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/focus-dark.svg"><img src="assets/focus-light.svg" width="100%" alt="Studio &amp; Focus"></picture>
 <a href="https://relulu-studio.pages.dev/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tile-studio-dark.svg"><img src="assets/tile-studio-light.svg" width="100%" alt="Relulu.jp — Digital Studio — Bespoke static web craft, Rust dedicated server engineering, and live event production. (HTML / CSS / WebGL / Cloudflare)"></picture></a>
 
-<a href="https://relulu-studio.pages.dev/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tile-web-dark.svg"><img src="assets/tile-web-light.svg" width="50%" alt="Web Direction — End-to-end architecture, static web craft, strict CSP, accessibility &amp; performance QA. (HTML · CSS · TypeScript)"></picture></a><a href="https://relulu-studio.pages.dev/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tile-tooling-dark.svg"><img src="assets/tile-tooling-light.svg" width="50%" alt="Native Tooling &amp; Security — Pure-Rust and Go CLIs, media utilities, and deterministic security audit guards. (Rust · Go · C++)"></picture></a>
+<a href="https://relulu-studio.pages.dev/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tile-web-dark.svg"><img src="assets/tile-web-light.svg" width="50%" alt="Web Direction — End-to-end architecture, static web craft, strict CSP, accessibility &amp; performance QA. (HTML · CSS · TypeScript)"></picture></a><a href="https://relulu-studio.pages.dev/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tile-tooling-dark.svg"><img src="assets/tile-tooling-light.svg" width="50%" alt="Native Tooling &amp; Security — Pure-Rust and Blood CLIs, media utilities, and deterministic security audit guards. (Rust · Blood · Go · C++)"></picture></a>
 <a href="https://relulu-studio.pages.dev/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tile-servers-dark.svg"><img src="assets/tile-servers-light.svg" width="50%" alt="Game Server Systems — Design, plugin engineering, and live operation for custom Rust event servers. (C# · Carbon · Oxide)"></picture></a><a href="https://relulu-studio.pages.dev/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tile-ai-dark.svg"><img src="assets/tile-ai-light.svg" width="50%" alt="AI-Native Workflow — Split orchestration, implementation, and independent verification across contexts. (Antigravity · Gemini · MCP)"></picture></a>
 <!-- focus:end -->
 
@@ -13,13 +13,12 @@
 <!-- principles:end -->
 
 <!-- stack:start -->
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg"><img src="assets/stack-light.svg" width="100%" alt="Stack — Languages: Rust, Go, C#, TypeScript, C++, HTML5 / CSS3, JavaScript / Platforms: Cloudflare, GitHub / AI Workflow: Antigravity, Gemini, MCP / Spoken: Japanese (Native), English"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg"><img src="assets/stack-light.svg" width="100%" alt="Stack — Languages: Rust, Blood, Go, C#, TypeScript, C++, HTML5 / CSS3, JavaScript / Platforms: Cloudflare, GitHub / AI Workflow: Antigravity, Gemini, MCP / Spoken: Japanese (Native), English"></picture>
 <!-- stack:end -->
 
-<p>
-<a href="https://relulu-studio.pages.dev/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/icon-web-dark.svg"><img src="assets/icon-web-light.svg" width="22" alt="Website"></picture></a>&nbsp;&nbsp;&nbsp;
-<a href="https://x.com/relulu_jp"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/icon-x-dark.svg"><img src="assets/icon-x-light.svg" width="22" alt="X"></picture></a>&nbsp;&nbsp;&nbsp;
-<a href="https://www.twitch.tv/relulu_jp"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/icon-twitch-dark.svg"><img src="assets/icon-twitch-light.svg" width="22" alt="Twitch"></picture></a>
-</p>
+<!-- links:start -->
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/links-dark.svg"><img src="assets/links-light.svg" width="100%" alt="Links — OFFICIAL CHANNELS"></picture>
+<a href="https://relulu-studio.pages.dev/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-web-dark.svg"><img src="assets/link-web-light.svg" width="33.33%" alt="Official Website — OFFICIAL STUDIO (relulu-studio.pages.dev)"></picture></a><a href="https://x.com/relulu_jp"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-x-dark.svg"><img src="assets/link-x-light.svg" width="33.33%" alt="X — UPDATES (@relulu_jp)"></picture></a><a href="https://www.twitch.tv/relulu_jp"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-twitch-dark.svg"><img src="assets/link-twitch-light.svg" width="33.33%" alt="Twitch — LIVE STREAM (twitch.tv/relulu_jp)"></picture></a>
+<!-- links:end -->
 
 <a href="https://relulu-studio.pages.dev/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/footer-dark.svg"><img src="assets/footer-light.svg" width="100%" alt="Relulu.jp — relulu-studio.pages.dev"></picture></a>
