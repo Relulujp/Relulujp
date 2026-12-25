@@ -85,6 +85,20 @@ func TestLayoutBoundsNoOverflow(t *testing.T) {
 			t.Errorf("stack %q items overflow 808px: end=%.1f", s.Group, 224+w)
 		}
 	}
+
+	// Link 3-col cards bounds (cardW=274, inner content width = 274 - 44 = 230)
+	for _, s := range c.Socials {
+		if w := doc.measure("display", s.Label, 18, -4); w > 230 {
+			t.Errorf("link %s title overflows 230px: %.1f", s.ID, w)
+		}
+		if w := doc.measure("mono", s.Handle, 11, 10); w > 230 {
+			t.Errorf("link %s handle overflows 230px: %.1f", s.ID, w)
+		}
+		kickW := doc.measure("mono", s.Kicker, 10.5, 35)
+		if 24+kickW+12 > 230-8 {
+			t.Errorf("link %s kicker collides with external arrow: end=%.1f", s.ID, 24+kickW)
+		}
+	}
 }
 
 func TestGeneratedSVGsAreValidXMLAndCSPSafe(t *testing.T) {
@@ -132,7 +146,7 @@ func TestGeneratedSVGsAreValidXMLAndCSPSafe(t *testing.T) {
 		if strings.Contains(s, "scale(0.01)") || strings.Contains(s, "scale(0.02)") {
 			t.Errorf("%s has over-rounded scale transform", filepath.Base(p))
 		}
-		if !strings.HasPrefix(filepath.Base(p), "icon-") && !strings.Contains(s, "prefers-reduced-motion:no-preference") {
+		if !strings.Contains(s, "prefers-reduced-motion:no-preference") {
 			t.Errorf("%s missing reduced-motion guarded motion CSS", filepath.Base(p))
 		}
 		if strings.Contains(s, `class="rise" fill=`) || strings.Contains(s, `class="lead"`) {

@@ -66,9 +66,12 @@ type Content struct {
 		Items string `json:"items"`
 	} `json:"stack"`
 	Socials []struct {
-		ID    string `json:"id"`
-		Label string `json:"label"`
-		URL   string `json:"url"`
+		ID      string `json:"id"`
+		Label   string `json:"label"`
+		Kicker  string `json:"kicker"`
+		Handle  string `json:"handle"`
+		URL     string `json:"url"`
+		Primary bool   `json:"primary"`
 	} `json:"socials"`
 }
 
@@ -692,18 +695,59 @@ func buildFooter(fonts FontSet, c Content, t Theme) string {
 	return doc.render()
 }
 
-func buildIcon(id string, t Theme) string {
-	fill := t.IconFill
+func (d *svgDoc) addSocialIcon(id string, x, y, size float64, color string) {
+	s := size / 24.0
 	switch id {
 	case "web":
-		return fmt.Sprintf(`<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="%s" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Website"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5a14.5 14.5 0 0 1 0 19 14.5 14.5 0 0 1 0-19Z"/></svg>`, fill)
+		fmt.Fprintf(&d.body, `<g transform="translate(%s %s) scale(%s)" fill="none" stroke="%s" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5a14.5 14.5 0 0 1 0 19 14.5 14.5 0 0 1 0-19Z"/></g>`,
+			fmtF(x), fmtF(y), fmtScale(s), color)
 	case "x":
-		return fmt.Sprintf(`<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="%s" role="img" aria-label="X"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>`, fill)
+		fmt.Fprintf(&d.body, `<g transform="translate(%s %s) scale(%s)" fill="%s"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></g>`,
+			fmtF(x), fmtF(y), fmtScale(s), color)
 	case "twitch":
-		return fmt.Sprintf(`<svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="%s" role="img" aria-label="Twitch"><path d="M4.285 2 2 5.714v13.715h5.143V22l2.571-2.571h3.857L22 11V2H4.285zm16 8.286-3.428 3.428h-4.571l-3 3v-3H5.714V3.714h14.571v6.572zM16.286 6.286h-1.715v4.857h1.715V6.286zm-4.572 0H10v4.857h1.714V6.286z"/></svg>`, fill)
-	default:
-		return ""
+		fmt.Fprintf(&d.body, `<g transform="translate(%s %s) scale(%s)" fill="%s"><path d="M4.285 2 2 5.714v13.715h5.143V22l2.571-2.571h3.857L22 11V2H4.285zm16 8.286-3.428 3.428h-4.571l-3 3v-3H5.714V3.714h14.571v6.572zM16.286 6.286h-1.715v4.857h1.715V6.286zm-4.572 0H10v4.857h1.714V6.286z"/></g>`,
+			fmtF(x), fmtF(y), fmtScale(s), color)
 	}
+}
+
+func buildLinkCard(fonts FontSet, idx int, c Content, t Theme) string {
+	const w, h = 280.0, 118.0
+	const cardW = 274.0
+	item := c.Socials[idx]
+	cardX := float64(idx) * 3.0
+	padL := cardX + 22.0
+	padR := cardX + cardW - 22.0
+	baseDelay := float64(idx) * 0.08
+
+	aria := fmt.Sprintf("%s — %s (%s)", item.Label, item.Kicker, item.Handle)
+	doc := newSVGDoc(fonts, w, h, aria)
+	doc.style = commonMotionCSS
+	doc.addCardFrame(cardX, 0, cardW, h, t)
+
+	iconColor := t.Secondary
+	arrowColor := t.Muted
+	if item.Primary {
+		doc.addWipeRect(cardX+1, 1, cardW-2, 2.5, t.Accent, "wx", baseDelay+0.04)
+		iconColor = t.Accent
+		arrowColor = t.Accent
+	}
+
+	doc.beginAnim("fade", baseDelay)
+	doc.addSocialIcon(item.ID, padL, 20, 16, iconColor)
+	doc.addText("mono", item.Kicker, padL+24, 32, 10.5, 35, t.Secondary, "left", "")
+	doc.addExternalArrow(padR-8, 24, arrowColor)
+	doc.endAnim()
+
+	doc.beginAnim("rise", baseDelay+0.08)
+	doc.addText("display", item.Label, padL, 70, 18, -4, t.Ink, "left", "")
+	doc.endAnim()
+
+	doc.addWipeRect(padL, 84, padR-padL, 1, t.SubHairline, "wx", baseDelay+0.14)
+	doc.beginAnim("fade", baseDelay+0.20)
+	doc.addText("mono", item.Handle, padL, 104, 11, 10, t.Muted, "left", "")
+	doc.endAnim()
+
+	return doc.render()
 }
 
 func pictureTag(base, width, alt string) string {
@@ -757,16 +801,14 @@ func buildReadme(c Content) string {
 	fmt.Fprintf(&sb, "%s\n", pictureTag("stack", "100%", "Stack — "+strings.Join(sParts, " / ")))
 	sb.WriteString("<!-- stack:end -->\n\n")
 
-	// Social icon strip
-	sb.WriteString("<p>\n")
-	for i, s := range c.Socials {
-		sep := ""
-		if i < len(c.Socials)-1 {
-			sep = "&nbsp;&nbsp;&nbsp;"
-		}
-		fmt.Fprintf(&sb, "<a href=\"%s\">%s</a>%s\n", s.URL, pictureTag("icon-"+s.ID, "22", s.Label), sep)
+	// Links
+	sb.WriteString("<!-- links:start -->\n")
+	fmt.Fprintf(&sb, "%s\n", pictureTag("links", "100%", "Links — OFFICIAL CHANNELS"))
+	for _, s := range c.Socials {
+		alt := fmt.Sprintf("%s — %s (%s)", s.Label, s.Kicker, s.Handle)
+		fmt.Fprintf(&sb, "<a href=\"%s\">%s</a>", s.URL, pictureTag("link-"+s.ID, "33.33%", alt))
 	}
-	sb.WriteString("</p>\n\n")
+	sb.WriteString("\n<!-- links:end -->\n\n")
 
 	// Footer
 	footerAlt := fmt.Sprintf("%s — %s", c.Brand.Name, c.Brand.URLDisplay)
@@ -812,10 +854,11 @@ func generateAll(rootDir string) ([]string, error) {
 		}
 		files["principles"+suf] = buildPrinciples(fonts, content, theme)
 		files["stack"+suf] = buildStack(fonts, content, theme)
-		files["footer"+suf] = buildFooter(fonts, content, theme)
-		for _, s := range content.Socials {
-			files["icon-"+s.ID+suf] = buildIcon(s.ID, theme)
+		files["links"+suf] = buildSectionHeader(fonts, "Links", "OFFICIAL CHANNELS", theme)
+		for i, s := range content.Socials {
+			files["link-"+s.ID+suf] = buildLinkCard(fonts, i, content, theme)
 		}
+		files["footer"+suf] = buildFooter(fonts, content, theme)
 	}
 
 	names := make([]string, 0, len(files))
